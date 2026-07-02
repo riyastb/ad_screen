@@ -9,7 +9,7 @@ class ScrollFooterWidget extends StatefulWidget {
   final List<Branch>? branches;
   final BranchTheme theme;
 
-  const ScrollFooterWidget({super.key,this.branches, required this.theme});
+  const ScrollFooterWidget({super.key, this.branches, required this.theme});
 
   @override
   State<ScrollFooterWidget> createState() => _ScrollFooterWidgetState();
@@ -40,7 +40,7 @@ class _ScrollFooterWidgetState extends State<ScrollFooterWidget> {
       final displayText = tickerText.isNotEmpty
           ? tickerText
           : 'Welcome to our Exchange Services! Enjoy competitive rates and exceptional service.';
-      
+
       if (displayText != _lastDisplayText) {
         _lastDisplayText = displayText;
         // Restart scrolling with new content
@@ -61,26 +61,24 @@ class _ScrollFooterWidgetState extends State<ScrollFooterWidget> {
 
   @override
   Widget build(BuildContext context) {
-     final responsive = context.responsive;
-     final items = widget.branches ?? const <Branch>[];
-     if (items.isEmpty) {
-       return SizedBox(
-         height: responsive.getHeight(0.06),
-       );
-     }
+    final responsive = context.responsive;
+    final items = widget.branches ?? const <Branch>[];
+    if (items.isEmpty) {
+      return SizedBox(
+        height: responsive.getHeight(0.06),
+      );
+    }
 
-     final tickerText = (items.first.tickerBannerDescription ?? '').trim();
-     final displayText = tickerText.isNotEmpty
-         ? tickerText
-         : 'Welcome to our Exchange Services! Enjoy competitive rates and exceptional service.';
-     
-     // Initialize last display text on first build
-     if (_lastDisplayText == null) {
-       _lastDisplayText = displayText;
-     }
+    final tickerText = (items.first.tickerBannerDescription ?? '').trim();
+    final displayText = tickerText.isNotEmpty
+        ? tickerText
+        : 'Welcome to our Exchange Services! Enjoy competitive rates and exceptional service.';
+
+    // Initialize last display text on first build
+    _lastDisplayText ??= displayText;
     final tickerBackground = widget.theme.footerBackground;
     final tickerTextColor = widget.theme.footerTextColor ?? Colors.white;
-    
+
     // Use backend font size if available, otherwise fall back to responsive calculation
     final scrollFooterFontSize = widget.theme.scrollFooterFontSize != null
         ? widget.theme.scrollFooterFontSize!
@@ -105,29 +103,32 @@ class _ScrollFooterWidgetState extends State<ScrollFooterWidget> {
                     end: Alignment.bottomRight,
                   )
                 : null,
-        color: widget.theme.footerBackgroundGradient == null ? tickerBackground : null,
+        color: widget.theme.footerBackgroundGradient == null
+            ? tickerBackground
+            : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.3),
+            color: Colors.black.withValues(alpha: 0.3),
             blurRadius: responsive.getPadding(6),
             offset: Offset(0, responsive.getPadding(3)),
           ),
         ],
         borderRadius: BorderRadius.circular(responsive.getBorderRadius(8)),
       ),
-     // padding: EdgeInsets.symmetric(horizontal: responsive.getPadding(12.0)),
+      // padding: EdgeInsets.symmetric(horizontal: responsive.getPadding(12.0)),
       child: ExcludeSemantics(
         child: SingleChildScrollView(
           controller: _controller.scrollController,
           scrollDirection: Axis.horizontal,
-          physics: const NeverScrollableScrollPhysics(), // Disable manual scrolling, only programmatic
+          physics:
+              const NeverScrollableScrollPhysics(), // Disable manual scrolling, only programmatic
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Repeat the text a few times to enable continuous scrolling feel
               for (int i = 0; i < 10; i++)
                 Padding(
-                 padding: EdgeInsets.only(right: responsive.getPadding(48.0)),
+                  padding: EdgeInsets.only(right: responsive.getPadding(48.0)),
                   child: Text(
                     displayText,
                     style: GoogleFonts.cairo(
@@ -144,4 +145,3 @@ class _ScrollFooterWidgetState extends State<ScrollFooterWidget> {
     );
   }
 }
-

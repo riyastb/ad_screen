@@ -1,11 +1,13 @@
+import 'package:advertisment_screen/advertise/models/branch_theme.dart';
+import 'package:advertisment_screen/core/responsive/responsive_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:advertisment_screen/core/responsive/responsive_helper.dart';
-import 'package:advertisment_screen/advertise/models/branch_theme.dart';
 
 class CurrencyBillboardTileWidget extends StatelessWidget {
   final String? currencyCode;
   final String? countryCode;
+  final String? countryName;
+  final String? currencyName;
   final double? buyRate;
   final double? sellRate;
   final double? remittanceRate;
@@ -17,10 +19,12 @@ class CurrencyBillboardTileWidget extends StatelessWidget {
     super.key,
     required this.currencyCode,
     this.countryCode,
+    this.countryName,
+    this.currencyName,
     required this.buyRate,
     required this.sellRate,
     this.remittanceRate,
-    this.baseCurrencyCode = 'YER',
+    this.baseCurrencyCode = 'AED',
     required this.theme,
     this.height,
   });
@@ -28,134 +32,78 @@ class CurrencyBillboardTileWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsive = context.responsive;
-    // Use backend font size if available, otherwise fall back to responsive calculation
-    final baseFontSize = responsive.width * 0.028;
-    final fontSize = theme.ratesFontSize != null
-        ? theme.ratesFontSize!
-        : responsive.getFontSize(baseFontSize);
-    final cardBackground = theme.rateCardBackground;
-    final cardBackgroundGradient = theme.rateCardBackgroundGradient;
-    final currencyTextColor = theme.currencyTextColor ?? Colors.white;
-    final transferColor = theme.transferRateTextColor ?? Colors.green;
-    final buyColor = theme.buyRateTextColor ?? Colors.greenAccent;
-    final sellColor = theme.sellRateTextColor ?? Colors.yellow;
+    final fontSize = responsive.getFontSize(responsive.width * 0.012);
 
     return Container(
       height: height,
-      margin: EdgeInsets.only(
-        top: responsive.getMargin(4),
-        right: responsive.getMargin(4),
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: responsive.getPadding(10.0),
-        vertical: responsive.getPadding(4.0),
-      ),
-      decoration: BoxDecoration(
-        gradient: cardBackgroundGradient != null
-            ? LinearGradient(
-                colors: cardBackgroundGradient,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              )
-            : cardBackground == null
-                ? const LinearGradient(
-                    colors: [Color(0xFF0F2027), Color(0xFF203A43), Color(0xFF2C5364)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-        color: cardBackgroundGradient == null ? cardBackground : null,
-        borderRadius: BorderRadius.circular(responsive.getBorderRadius(14)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: responsive.getPadding(6),
-            offset: Offset(0, responsive.getPadding(2)),
-          ),
+      color: Colors.white,
+      child: Row(
+        children: [
+          Expanded(child: _currencyCell(context, fontSize)),
+          _GridDivider(),
+          Expanded(child: _rateCell(context, buyRate, fontSize)),
+          _GridDivider(),
+          Expanded(child: _rateCell(context, sellRate, fontSize)),
+          _GridDivider(),
+          Expanded(child: _remittanceCell(context, fontSize)),
         ],
+      ),
+    );
+  }
+
+  Widget _currencyCell(BuildContext context, double fontSize) {
+    final responsive = context.responsive;
+    final country = _countryLabel();
+    final currency = currencyName?.trim().isNotEmpty == true ? currencyName!.trim() : currencyCode ?? '';
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: responsive.getPadding(18)),
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE1E4EA), width: 1),
+        ),
       ),
       child: Row(
         children: [
-          // Currency
+          _Flag(countryCode: countryCode),
+          SizedBox(width: responsive.getSpacing(14)),
           Expanded(
-            child: Row(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (countryCode != null && countryCode!.isNotEmpty)
-                  SizedBox(
-                    width: responsive.getFontSize(60),
-                    height: responsive.getFontSize(45),
-                    child: Image.asset(
-                      'icons/flags/png100px/${countryCode!.toLowerCase().trim()}.png',
-                      package: 'country_icons',
-                      width: responsive.getFontSize(60),
-                      height: responsive.getFontSize(45),
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Icon(
-                          Icons.flag_outlined,
-                          size: responsive.getFontSize(45),
-                          color: currencyTextColor,
-                        );
-                      },
-                    ),
-                  )
-                else
-                  Icon(
-                    Icons.flag_outlined,
-                    size: responsive.getFontSize(45),
-                    color: currencyTextColor,
-                  ),
-                SizedBox(width: responsive.getSpacing(10)),
                 Text(
-                  currencyCode ?? '-',
-                  style: GoogleFonts.cairo(
-                    color: currencyTextColor,
-                    fontSize: fontSize + responsive.getFontSize(1.5),
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
+                  country,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF07143A),
+                    fontSize: fontSize,
+                    fontWeight: FontWeight.w800,
+                    height: 1.05,
+                  ),
+                ),
+                Text(
+                  currency,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    color: const Color(0xFF07143A),
+                    fontSize: fontSize * 0.72,
+                    fontWeight: FontWeight.w500,
+                    height: 1.05,
                   ),
                 ),
               ],
             ),
           ),
-          // Remittance (aligned even if not used)
-          Expanded(
-            child: remittanceRate != null && remittanceRate! > 0
-                ? _buildRemittanceRateColumn(
-                    remittanceRate!,
-                    transferColor,
-                    fontSize,
-                    context,
-                    hintText: _buildRemittanceHint(),
-                  )
-                : Center(
-                    child: Text(
-                      '-',
-                      style: GoogleFonts.poppins(
-                        color: Colors.grey,
-                        fontSize: fontSize,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-          ),
-          // Forex Buy
-          Expanded(
-            child: _buildRateColumn(
-              buyRate ?? 0,
-              buyColor,
-              fontSize,
-              context,
-            ),
-          ),
-          // Forex Sell
-          Expanded(
-            child: _buildRateColumn(
-              sellRate ?? 0,
-              sellColor,
-              fontSize,
-              context,
+          SizedBox(width: responsive.getSpacing(10)),
+          Text(
+            currencyCode ?? '-',
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF07143A),
+              fontSize: fontSize * 0.78,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -163,69 +111,160 @@ class CurrencyBillboardTileWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildRateColumn(
-    double value,
-    Color color,
-    double fontSize,
-    BuildContext context,
-  ) {
-    return Center(
+  Widget _rateCell(BuildContext context, double? value, double fontSize) {
+    if (value == null || value <= 0) {
+      return _emptyCell(fontSize);
+    }
+
+    final reciprocal = value == 0 ? null : 1 / value;
+    return _GridCell(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _RateValue(value: value, fontSize: fontSize * 1.35),
+          if (reciprocal != null)
+            Text(
+              'Recip. ${reciprocal.toStringAsFixed(4)}',
+              style: GoogleFonts.poppins(
+                color: const Color(0xFF07143A),
+                fontSize: fontSize * 0.68,
+                fontWeight: FontWeight.w500,
+                height: 1,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _remittanceCell(BuildContext context, double fontSize) {
+    final value = remittanceRate;
+    if (value == null || value <= 0) {
+      return _emptyCell(fontSize);
+    }
+
+    return _GridCell(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _RateValue(value: value, fontSize: fontSize * 1.25),
+          Text(
+            'Recip. ${(1 / value).toStringAsFixed(4)}',
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF07143A),
+              fontSize: fontSize * 0.66,
+              fontWeight: FontWeight.w500,
+              height: 1,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyCell(double fontSize) {
+    return _GridCell(
       child: Text(
-        value.toStringAsFixed(2),
+        '-',
         style: GoogleFonts.poppins(
-          color: color,
-          fontSize: fontSize,
-          fontWeight: FontWeight.bold,
+          color: const Color(0xFF07143A),
+          fontSize: fontSize * 1.1,
+          fontWeight: FontWeight.w800,
         ),
       ),
     );
   }
 
-  Widget _buildRemittanceRateColumn(
-    double value,
-    Color color,
-    double fontSize,
-    BuildContext context, {
-    required String hintText,
-  }) {
-    final responsive = context.responsive;
+  String _countryLabel() {
+    if (countryName?.trim().isNotEmpty == true) {
+      return countryName!.trim();
+    }
+    return currencyCode ?? '-';
+  }
+}
+
+class _RateValue extends StatelessWidget {
+  final double value;
+  final double fontSize;
+
+  const _RateValue({required this.value, required this.fontSize});
+
+  @override
+  Widget build(BuildContext context) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            value.toStringAsFixed(4),
-            style: GoogleFonts.cairo (
-              color: color,
-              fontSize: fontSize * 0.85,
-              fontWeight: FontWeight.bold,
+            value >= 10 ? value.toStringAsFixed(2) : value.toStringAsFixed(4),
+            style: GoogleFonts.poppins(
+              color: const Color(0xFF07143A),
+              fontSize: fontSize,
+              fontWeight: FontWeight.w800,
+              height: 1,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
-          SizedBox(height: responsive.getSpacing(0.5)),
-          Text(
-            hintText,
-            style: GoogleFonts.cairo(
-              color: Colors.grey,
-              fontSize: fontSize * 0.65,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          SizedBox(width: context.responsive.getSpacing(8)),
+          Icon(
+            Icons.arrow_drop_up,
+            color: const Color(0xFF009846),
+            size: fontSize * 1.2,
           ),
         ],
       ),
     );
   }
+}
 
-  String _buildRemittanceHint() {
-    if (remittanceRate == null || remittanceRate! <= 0) return '';
-    final inverse = 1 / remittanceRate!;
-    final target = currencyCode ?? '';
-    return '$baseCurrencyCode → $target: ${inverse.toStringAsFixed(4)}';
+class _Flag extends StatelessWidget {
+  final String? countryCode;
+
+  const _Flag({required this.countryCode});
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = context.responsive;
+    final code = countryCode?.toLowerCase().trim();
+    return SizedBox(
+      width: responsive.getWidth(0.045),
+      height: responsive.getHeight(0.022),
+      child: code == null || code.isEmpty
+          ? const Icon(Icons.flag_outlined, color: Color(0xFF07143A))
+          : Image.asset(
+              'icons/flags/png100px/$code.png',
+              package: 'country_icons',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return const Icon(Icons.flag_outlined, color: Color(0xFF07143A));
+              },
+            ),
+    );
+  }
+}
+
+class _GridCell extends StatelessWidget {
+  final Widget child;
+
+  const _GridCell({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: Color(0xFFE1E4EA), width: 1),
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _GridDivider extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(width: 1, color: const Color(0xFFE1E4EA));
   }
 }

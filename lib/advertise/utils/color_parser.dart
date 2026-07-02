@@ -50,7 +50,7 @@ List<Color> colorsFromHexGradient(String? hex) {
 
   final parts = value.split('|');
   final colors = <Color>[];
-  
+
   for (final part in parts) {
     final trimmed = part.trim();
     if (trimmed.isNotEmpty) {
@@ -60,7 +60,7 @@ List<Color> colorsFromHexGradient(String? hex) {
       }
     }
   }
-  
+
   return colors;
 }
 
@@ -68,4 +68,3 @@ List<Color> colorsFromHexGradient(String? hex) {
 Color colorOrDefault(String? hex, Color fallback) {
   return colorFromHex(hex) ?? fallback;
 }
-

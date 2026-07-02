@@ -7,10 +7,10 @@ class CurrencyBillBoardController {
   bool _isAnimationLoopRunning = false;
   int _totalItems = 0;
   int _visibleCards = 8;
-  
+
   // Track current data indices for each visible card
   List<int> _currentDataIndices = [];
-  
+
   // Callback to notify when data changes
   Function()? onDataChanged;
 
@@ -20,16 +20,16 @@ class CurrencyBillBoardController {
     if (wasAnimating) {
       stopAnimation();
     }
-    
+
     _totalItems = length;
     _visibleCards = visibleCards;
-    
+
     // Only reset data indices if not preserving state or if count/orientation changed significantly
     if (!preserveState || _currentDataIndices.length != visibleCards) {
       _initializeDataIndices();
     }
     _updateFlipCardKeys();
-    
+
     // Restart animation if it was running before
     if (wasAnimating && length > 0) {
       Future.delayed(const Duration(milliseconds: 100), () {
@@ -88,16 +88,16 @@ class CurrencyBillBoardController {
         _isAnimationLoopRunning = false;
         return;
       }
-      
+
       // Validate index before accessing
       if (i >= flipCardKeys.length || flipCardKeys[i].currentState == null) {
         continue;
       }
-      
+
       // Change data for this card before flipping
       _rotateDataForCard(i);
       onDataChanged?.call();
-      
+
       // Then flip the card
       flipCardKeys[i].currentState?.flip();
     }
@@ -115,16 +115,16 @@ class CurrencyBillBoardController {
         _isAnimationLoopRunning = false;
         return;
       }
-      
+
       // Validate index before accessing
       if (i >= flipCardKeys.length || flipCardKeys[i].currentState == null) {
         continue;
       }
-      
+
       // Change data for this card before flipping back
       _rotateDataForCard(i);
       onDataChanged?.call();
-      
+
       // Then flip the card back
       flipCardKeys[i].currentState?.flip();
     }

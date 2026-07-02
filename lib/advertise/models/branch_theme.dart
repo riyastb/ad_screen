@@ -93,13 +93,13 @@ class BranchTheme {
       timeFontSize: branch.timeFontSize != null && branch.timeFontSize!.isNotEmpty
           ? double.tryParse(branch.timeFontSize!)
           : null,
-      scrollFooterFontSize: branch.scrollFooterFontSize != null && branch.scrollFooterFontSize!.isNotEmpty
-          ? double.tryParse(branch.scrollFooterFontSize!)
-          : null,
+      scrollFooterFontSize:
+          branch.scrollFooterFontSize != null && branch.scrollFooterFontSize!.isNotEmpty
+              ? double.tryParse(branch.scrollFooterFontSize!)
+              : null,
       ratesFontSize: branch.ratesFontSize != null && branch.ratesFontSize!.isNotEmpty
           ? double.tryParse(branch.ratesFontSize!)
           : null,
     );
   }
 }
-

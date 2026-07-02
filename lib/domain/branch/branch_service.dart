@@ -5,16 +5,16 @@ import 'repository/branch_repository_impl.dart';
 
 class BranchService {
   late final BranchRepository _repository;
-  
+
   BranchService({BranchRepository? repository, String? host, int? port}) {
     _repository = repository ?? BranchRepositoryImpl(host: host, port: port);
   }
 
   /// Get all branches by longitude and latitude
-  /// 
+  ///
   /// This method retrieves branches based on geographical coordinates.
   /// Useful for finding nearby branches or branches within a specific area.
-  /// 
+  ///
   /// [request] - Contains latitude, longitude, and optional branch code
   /// Returns a list of [Branch] objects matching the location criteria
   Future<List<Branch>> getAllBranchByLongitudeAndLatitude(LocationRequest request) async {
@@ -36,10 +36,9 @@ class BranchService {
     }
 
     final branches = await _repository.getAllBranchByLongitudeAndLatitude(request);
-    
+
     return branches;
   }
-
 
   /// Dispose resources
   Future<void> dispose() async {

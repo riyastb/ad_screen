@@ -51,20 +51,20 @@ class ExchangeRateServiceClient extends $grpc.Client {
       ($core.List<$core.int> value) => $0.ImageData.fromBuffer(value));
 
   ExchangeRateServiceClient($grpc.ClientChannel channel,
-      {$grpc.CallOptions? options,
-      $core.Iterable<$grpc.ClientInterceptor>? interceptors})
-      : super(channel, options: options,
-        interceptors: interceptors);
+      {$grpc.CallOptions? options, $core.Iterable<$grpc.ClientInterceptor>? interceptors})
+      : super(channel, options: options, interceptors: interceptors);
 
   $grpc.ResponseFuture<$0.Response> create($0.RateReq request, {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$create, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Response> updateAllByID($async.Stream<$0.Payload> request, {$grpc.CallOptions? options}) {
+  $grpc.ResponseFuture<$0.Response> updateAllByID($async.Stream<$0.Payload> request,
+      {$grpc.CallOptions? options}) {
     return $createStreamingCall(_$updateAllByID, request, options: options).single;
   }
 
-  $grpc.ResponseFuture<$0.RateData> getBranchRateByLongitudeAndLatitude($0.GetReq request, {$grpc.CallOptions? options}) {
+  $grpc.ResponseFuture<$0.RateData> getBranchRateByLongitudeAndLatitude($0.GetReq request,
+      {$grpc.CallOptions? options}) {
     return $createUnaryCall(_$getBranchRateByLongitudeAndLatitude, request, options: options);
   }
 
@@ -72,7 +72,8 @@ class ExchangeRateServiceClient extends $grpc.Client {
     return $createUnaryCall(_$getAllByBranch, request, options: options);
   }
 
-  $grpc.ResponseFuture<$0.Response> createBannerDescription($async.Stream<$0.Banner> request, {$grpc.CallOptions? options}) {
+  $grpc.ResponseFuture<$0.Response> createBannerDescription($async.Stream<$0.Banner> request,
+      {$grpc.CallOptions? options}) {
     return $createStreamingCall(_$createBannerDescription, request, options: options).single;
   }
 
@@ -141,31 +142,38 @@ abstract class ExchangeRateServiceBase extends $grpc.Service {
         ($0.ImageData value) => value.writeToBuffer()));
   }
 
-  $async.Future<$0.Response> create_Pre($grpc.ServiceCall call, $async.Future<$0.RateReq> request) async {
+  $async.Future<$0.Response> create_Pre(
+      $grpc.ServiceCall call, $async.Future<$0.RateReq> request) async {
     return create(call, await request);
   }
 
-  $async.Future<$0.RateData> getBranchRateByLongitudeAndLatitude_Pre($grpc.ServiceCall call, $async.Future<$0.GetReq> request) async {
+  $async.Future<$0.RateData> getBranchRateByLongitudeAndLatitude_Pre(
+      $grpc.ServiceCall call, $async.Future<$0.GetReq> request) async {
     return getBranchRateByLongitudeAndLatitude(call, await request);
   }
 
-  $async.Future<$0.RateData> getAllByBranch_Pre($grpc.ServiceCall call, $async.Future<$0.GetReq> request) async {
+  $async.Future<$0.RateData> getAllByBranch_Pre(
+      $grpc.ServiceCall call, $async.Future<$0.GetReq> request) async {
     return getAllByBranch(call, await request);
   }
 
-  $async.Future<$0.Response> uploadImage_Pre($grpc.ServiceCall call, $async.Future<$0.ImageData> request) async {
+  $async.Future<$0.Response> uploadImage_Pre(
+      $grpc.ServiceCall call, $async.Future<$0.ImageData> request) async {
     return uploadImage(call, await request);
   }
 
-  $async.Future<$0.ImageData> downloadImage_Pre($grpc.ServiceCall call, $async.Future<$0.ImageReq> request) async {
+  $async.Future<$0.ImageData> downloadImage_Pre(
+      $grpc.ServiceCall call, $async.Future<$0.ImageReq> request) async {
     return downloadImage(call, await request);
   }
 
   $async.Future<$0.Response> create($grpc.ServiceCall call, $0.RateReq request);
   $async.Future<$0.Response> updateAllByID($grpc.ServiceCall call, $async.Stream<$0.Payload> request);
-  $async.Future<$0.RateData> getBranchRateByLongitudeAndLatitude($grpc.ServiceCall call, $0.GetReq request);
+  $async.Future<$0.RateData> getBranchRateByLongitudeAndLatitude(
+      $grpc.ServiceCall call, $0.GetReq request);
   $async.Future<$0.RateData> getAllByBranch($grpc.ServiceCall call, $0.GetReq request);
-  $async.Future<$0.Response> createBannerDescription($grpc.ServiceCall call, $async.Stream<$0.Banner> request);
+  $async.Future<$0.Response> createBannerDescription(
+      $grpc.ServiceCall call, $async.Stream<$0.Banner> request);
   $async.Future<$0.Response> uploadImage($grpc.ServiceCall call, $0.ImageData request);
   $async.Future<$0.ImageData> downloadImage($grpc.ServiceCall call, $0.ImageReq request);
 }

@@ -1,19 +1,17 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:advertisment_screen/advertise/widgets/exchange_offers_card_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:advertisment_screen/advertise/models/branch_theme.dart';
 import 'package:advertisment_screen/advertise/widgets/display_time_widget.dart';
 import 'package:advertisment_screen/advertise/widgets/tab_hearder.dart';
 import 'package:advertisment_screen/domain/branch/branch.dart';
 import 'package:advertisment_screen/advertise/currencybill_board_widgets/currency_billboard_container_widget.dart';
-import 'package:advertisment_screen/advertise/widgets/scroll_footer_widget.dart';
 import 'package:advertisment_screen/advertise/widgets/offer_description_banner.dart';
 import 'package:advertisment_screen/advertise/widgets/no_data_found_widget.dart';
 import 'package:advertisment_screen/core/responsive/responsive_helper.dart';
-import 'package:advertisment_screen/core/widgets/custom_title_bar.dart';
 
 class AdvertisementMainHomeScreen extends StatefulWidget {
   final bool enableRemoteTheme;
@@ -37,7 +35,7 @@ class _AdvertisementMainHomeScreenState
   final FocusNode _keyboardFocusNode = FocusNode();
   bool _isLandscapeMode = false;
   Timer? _refreshTimer;
-  
+
   @override
   void initState() {
     super.initState();
@@ -46,7 +44,7 @@ class _AdvertisementMainHomeScreenState
     // Initialize orientation state - default to portrait
     _isLandscapeMode = false;
     // Start timer to refresh branch rates every 20 seconds in the background
-    _refreshTimer = Timer.periodic(const Duration(seconds:100), (timer) {
+    _refreshTimer = Timer.periodic(const Duration(seconds: 100), (timer) {
       _loadBranches(backgroundRefresh: true);
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -58,7 +56,7 @@ class _AdvertisementMainHomeScreenState
     setState(() {
       _isLandscapeMode = !_isLandscapeMode;
     });
-    
+
     if (_isLandscapeMode) {
       // Switch to landscape
       SystemChrome.setPreferredOrientations([
@@ -92,7 +90,7 @@ class _AdvertisementMainHomeScreenState
 
   Future<void> _loadBranches({bool backgroundRefresh = false}) async {
     if (!mounted) return;
-    
+
     // Only show loading indicator for initial load, not for background refreshes
     if (!backgroundRefresh) {
       setState(() {
@@ -100,7 +98,7 @@ class _AdvertisementMainHomeScreenState
         _hasError = false;
       });
     }
-    
+
     try {
       final locationRequest = LocationRequest.defaultLocation();
 
@@ -138,173 +136,357 @@ class _AdvertisementMainHomeScreenState
       firstBranch,
       useRemoteTheme: widget.enableRemoteTheme,
     );
-    
+
     // Use tracked state for desktop, MediaQuery for mobile
-    final isLandscape = Platform.isWindows || Platform.isMacOS || Platform.isLinux
-        ? _isLandscapeMode
-        : responsive.isLandscape;
+    final isLandscape =
+        Platform.isWindows || Platform.isMacOS || Platform.isLinux
+            ? _isLandscapeMode
+            : responsive.isLandscape;
 
-    return CustomTitleBar(
-      child: KeyboardListener(
-      focusNode: _keyboardFocusNode,
-      onKeyEvent: (KeyEvent event) {
-        if (event is KeyDownEvent) {
-          final isMac = Platform.isMacOS;
-          final keyboard = HardwareKeyboard.instance;
-          final isControlPressed = keyboard.isControlPressed;
-          final isMetaPressed = keyboard.isMetaPressed;
-          final isShiftPressed = keyboard.isShiftPressed;
-          final isP = event.logicalKey == LogicalKeyboardKey.keyP;
-          final isR = event.logicalKey == LogicalKeyboardKey.keyR;
-          final isF5 = event.logicalKey == LogicalKeyboardKey.f5;
+    return KeyboardListener(
+        focusNode: _keyboardFocusNode,
+        onKeyEvent: (KeyEvent event) {
+          if (event is KeyDownEvent) {
+            final isMac = Platform.isMacOS;
+            final keyboard = HardwareKeyboard.instance;
+            final isControlPressed = keyboard.isControlPressed;
+            final isMetaPressed = keyboard.isMetaPressed;
+            final isShiftPressed = keyboard.isShiftPressed;
+            final isP = event.logicalKey == LogicalKeyboardKey.keyP;
+            final isR = event.logicalKey == LogicalKeyboardKey.keyR;
+            final isF5 = event.logicalKey == LogicalKeyboardKey.f5;
 
-          print('🔑 Key pressed: ${event.logicalKey}, Control: $isControlPressed, Meta: $isMetaPressed, Shift: $isShiftPressed, Mac: $isMac');
+            print(
+                '🔑 Key pressed: ${event.logicalKey}, Control: $isControlPressed, Meta: $isMetaPressed, Shift: $isShiftPressed, Mac: $isMac');
 
-          // Refresh functionality: Ctrl+R / Cmd+R or F5
-          if (isR && (isControlPressed || (isMac && isMetaPressed)) || isF5) {
-            print('🔄 Refresh triggered');
-            _loadBranches();
-          }
+            // Refresh functionality: Ctrl+R / Cmd+R or F5
+            if (isR && (isControlPressed || (isMac && isMetaPressed)) || isF5) {
+              print('🔄 Refresh triggered');
+              _loadBranches();
+            }
 
-          // Windows/Linux: Ctrl+Shift+P
-          // Mac: Cmd+Shift+P or Ctrl+Shift+P (both work)
-          if (isP && isShiftPressed) {
-            if (isMac && isMetaPressed) {
-              // Mac: Cmd+Shift+P
-              print('✅ Mac Cmd+Shift+P detected');
-              _toggleOrientation();
-            } else if (isControlPressed) {
-              // Windows/Linux: Ctrl+Shift+P or Mac: Ctrl+Shift+P
-              print('✅ Ctrl+Shift+P detected');
-              _toggleOrientation();
+            // Windows/Linux: Ctrl+Shift+P
+            // Mac: Cmd+Shift+P or Ctrl+Shift+P (both work)
+            if (isP && isShiftPressed) {
+              if (isMac && isMetaPressed) {
+                // Mac: Cmd+Shift+P
+                print('✅ Mac Cmd+Shift+P detected');
+                _toggleOrientation();
+              } else if (isControlPressed) {
+                // Windows/Linux: Ctrl+Shift+P or Mac: Ctrl+Shift+P
+                print('✅ Ctrl+Shift+P detected');
+                _toggleOrientation();
+              }
             }
           }
-        }
-      },
-      child: Scaffold(
-      backgroundColor: theme.bodyBackground ?? Colors.transparent,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: theme.bodyBackgroundGradient != null
-              ? LinearGradient(
-                  colors: theme.bodyBackgroundGradient!,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : theme.bodyBackground == null
-                  ? const LinearGradient(
-                      colors: [Color(0xFF2C5364), Color(0xFF203A43), Color(0xFF0F2027)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    )
-                  : null,
-          color: theme.bodyBackgroundGradient == null ? theme.bodyBackground : null,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              blurRadius: responsive.getPadding(8),
-              offset: Offset(0, responsive.getPadding(4)),
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(
-            right: responsive.getPadding(10),
-            left: responsive.getPadding(10),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              DateTimeDisplay(
-                branchName: firstBranch?.branchName ?? 'Main Branch',
-                headerBackgroundColor: theme.headerBackground,
-                headerBackgroundGradient: theme.headerBackgroundGradient,
-                branchNameTextColor: theme.branchNameTextColor,
-                clockTextColor: theme.clockTextColor,
-                calendarTextColor: theme.calendarTextColor,
-                branchImageAsset: 'assets/images/branch_logo.png', // Branch logo asset path
-                branchNameFontSize: theme.branchNameFontSize,
-                dateFontSize: theme.dateFontSize,
-                timeFontSize: theme.timeFontSize,
+        },
+        child: Scaffold(
+          backgroundColor: const Color(0xFF001128),
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF001128), Color(0xFF001D3D)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
               ),
-              _isLoading
-                  ? Expanded(
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: theme.currencyTextColor ?? Colors.white,
-                        ),
-                      ),
-                    )
-                  : (_branches == null || _branches!.isEmpty)
+            ),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                responsive.getPadding(24),
+                0,
+                responsive.getPadding(24),
+                responsive.getPadding(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  DateTimeDisplay(
+                    branchName: 'LARI EXCHANGE',
+                    headerBackgroundColor: theme.headerBackground,
+                    headerBackgroundGradient: theme.headerBackgroundGradient,
+                    branchNameTextColor: theme.branchNameTextColor,
+                    clockTextColor: theme.clockTextColor,
+                    calendarTextColor: theme.calendarTextColor,
+                    branchImageAsset:
+                        'assets/images/branch_logo.png', // Branch logo asset path
+                  ),
+                  _isLoading
                       ? Expanded(
-                          child: NoDataFoundWidget(
-                            theme: theme,
-                            isError: _hasError,
-                            onRefresh: () => _loadBranches(),
+                          child: Center(
+                            child: CircularProgressIndicator(
+                              color: theme.currencyTextColor ?? Colors.white,
+                            ),
                           ),
                         )
-                      :
-                      //  isLandscape
-                      //     ? 
-                      //     Row(
-                      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      //         children: [
-                      //           Column(
-                      //             children: [
-                      //               TabHearder(theme: theme),
-                      //               SizedBox(height: responsive.getSpacing(3)),
-                      //               CurrenceyBillBoardContainerWidget(
-                      //                 branches: _branches,
-                      //                 theme: theme,
-                      //               ),
-                      //             ],
-                      //           ),
-                      //           // ExchangeOffersCardWidget(
-                      //           //   branches: _branches,
-                      //           //   theme: theme,
-                      //           // ),
-                      //         ],
-                      //       )
-                      //     : 
-                          Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      : (_branches == null || _branches!.isEmpty)
+                          ? Expanded(
+                              child: NoDataFoundWidget(
+                                theme: theme,
+                                isError: _hasError,
+                                onRefresh: () => _loadBranches(),
+                              ),
+                            )
+                          : Expanded(
+                              child: Column(
                               children: [
-                                Column(
-                                  children: [
-                                    TabHearder(theme: theme),
-                                    SizedBox(height: responsive.getSpacing(3)),
-                                    CurrenceyBillBoardContainerWidget(
-                                      branches: _branches,
-                                      theme: theme,
-                                      tileHeight: responsive.getHeight(isLandscape ? 0.1056 : 0.0528),
+                                Expanded(
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(
+                                          responsive.getBorderRadius(14)),
+                                      border: Border.all(
+                                        color: const Color(0xFFFF7900),
+                                        width: 1.5,
+                                      ),
                                     ),
-                                    SizedBox(height: responsive.getSpacing(1)),
-                                    if(!isLandscape)
-                                    OfferDescriptionBanner(
-                                      branches: _branches,
-                                      theme: theme,
+                                    clipBehavior: Clip.antiAlias,
+                                    child: Column(
+                                      children: [
+                                        TabHearder(theme: theme),
+                                        Expanded(
+                                          child:
+                                              CurrenceyBillBoardContainerWidget(
+                                            branches: _branches,
+                                            theme: theme,
+                                            tileHeight: responsive.getHeight(
+                                                isLandscape ? 0.076 : 0.046),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
+                                  ),
                                 ),
-                             //   ExchangeOffersCardWidget(branches: _branches, theme: null,),
+                                SizedBox(height: responsive.getSpacing(4)),
+                                Text(
+                                  '* Rates are subject to change without prior notice.',
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.white,
+                                    fontSize: responsive.getFontSize(11),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                SizedBox(height: responsive.getSpacing(6)),
+                                if (!isLandscape)
+                                  OfferDescriptionBanner(
+                                    branches: _branches,
+                                    theme: theme,
+                                  ),
+                                SizedBox(height: responsive.getSpacing(10)),
+                                _ServiceStrip(),
+                                SizedBox(height: responsive.getSpacing(10)),
+                                _SupportFooter(),
                               ],
-                            ),
-                            Spacer(),
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: responsive.getPadding(10),
-                ),
-                child: ScrollFooterWidget(
-                  branches: _branches,
-                  theme: theme,
-                ),
+                            )),
+                ],
               ),
-            ],
+            ),
+          ),
+        ));
+  }
+}
+
+class _ServiceStrip extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final responsive = context.responsive;
+    const services = [
+      (Icons.public, 'MONEY\nTRANSFER'),
+      (Icons.payments_outlined, 'CASH\nPICKUP'),
+      (Icons.phone_android, 'MOBILE\nTOP UP'),
+      (Icons.receipt_long, 'BILL\nPAYMENT'),
+      (Icons.flight_takeoff, 'TRAVEL\nCARD'),
+      (Icons.credit_card, 'PREPAID CARD\nMASTERCARD'),
+    ];
+
+    return Container(
+      height: responsive.getHeight(0.08),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(responsive.getBorderRadius(12)),
+        border: Border.all(color: const Color(0xFFFF7900), width: 1.2),
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < services.length; i++) ...[
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  i == 0
+                      ? Image.asset(
+                          'assets/images/lari_mark.png',
+                          height: responsive.getIconSize(32),
+                          fit: BoxFit.contain,
+                        )
+                      : Icon(
+                          services[i].$1,
+                          color: const Color(0xFF07143A),
+                          size: responsive.getIconSize(32),
+                        ),
+                  SizedBox(height: responsive.getSpacing(4)),
+                  Text(
+                    services[i].$2,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.poppins(
+                      color: const Color(0xFF07143A),
+                      fontSize: responsive.getFontSize(10),
+                      fontWeight: FontWeight.w800,
+                      height: 1.05,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (i != services.length - 1)
+              Container(
+                  width: 1, height: double.infinity, color: Colors.black12),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SupportFooter extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final responsive = context.responsive;
+    return SizedBox(
+      height: responsive.getHeight(0.074),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            right: responsive.getWidth(0.035),
+            child: Row(
+              children: [
+                _FooterInfo(
+                  icon: Icons.verified_user_outlined,
+                  title: 'SAFE & SECURE',
+                  subtitle: 'Your trust,\nour priority.',
+                ),
+                const _CatchphraseMark(),
+                _FooterInfo(
+                  icon: Icons.language,
+                  title: 'GLOBAL REACH',
+                  subtitle: 'Connecting you\nworldwide.',
+                ),
+                _FooterInfo(
+                  icon: Icons.headset_mic_outlined,
+                  title: '24/7 CUSTOMER SUPPORT',
+                  subtitle: '600 555 999\nwww.lariexchange.com',
+                  largeSubtitle: true,
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            right: 0,
+            bottom: -responsive.getPadding(6),
+            child: Opacity(
+              opacity: 0.42,
+              child: Image.asset(
+                'assets/images/ravi_uncle.png',
+                height: responsive.getHeight(0.078),
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CatchphraseMark extends StatelessWidget {
+  const _CatchphraseMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = context.responsive;
+    return Expanded(
+      child: Center(
+        child: Container(
+          width: responsive.getWidth(0.18),
+          padding: EdgeInsets.symmetric(
+            horizontal: responsive.getPadding(14),
+            vertical: responsive.getPadding(8),
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.94),
+            borderRadius: BorderRadius.circular(responsive.getBorderRadius(10)),
+            border: Border.all(
+              color: const Color(0xFFFF7900).withValues(alpha: 0.5),
+              width: 1,
+            ),
+          ),
+          child: Image.asset(
+            'assets/images/consideritdone.png',
+            fit: BoxFit.contain,
           ),
         ),
       ),
-    ),
-    ),
+    );
+  }
+}
+
+class _FooterInfo extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool largeSubtitle;
+
+  const _FooterInfo({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.largeSubtitle = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = context.responsive;
+    return Expanded(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            color: Colors.white.withValues(alpha: 0.86),
+            size: responsive.getIconSize(34),
+          ),
+          SizedBox(width: responsive.getSpacing(14)),
+          Flexible(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  maxLines: 1,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: responsive.getFontSize(11),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  maxLines: 2,
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: responsive.getFontSize(largeSubtitle ? 16 : 11),
+                    fontWeight:
+                        largeSubtitle ? FontWeight.w800 : FontWeight.w400,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

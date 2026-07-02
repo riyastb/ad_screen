@@ -19,20 +19,17 @@ class NoDataFoundWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final responsive = context.responsive;
-    final displayMessage = message ?? 
-        (isError 
-            ? 'Unable to load data. Please try again later.' 
-            : 'No data found');
+    final displayMessage =
+        message ?? (isError ? 'Unable to load data. Please try again later.' : 'No data found');
 
     return Container(
       width: responsive.width,
       height: responsive.getHeight(0.5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(responsive.getBorderRadius(13)),
-        color: theme.rateCardBackground?.withOpacity(0.1) ?? 
-            Colors.white.withOpacity(0.1),
+        color: theme.rateCardBackground?.withValues(alpha: 0.1) ?? Colors.white.withValues(alpha: 0.1),
         border: Border.all(
-          color: Colors.white.withOpacity(0.2),
+          color: Colors.white.withValues(alpha: 0.2),
           width: 1,
         ),
       ),
@@ -57,12 +54,12 @@ class NoDataFoundWidget extends StatelessWidget {
             ),
             SizedBox(height: responsive.getSpacing(8)),
             Text(
-              isError 
+              isError
                   ? 'Please check your connection and try again'
                   : 'There are no exchange rates available at this time',
               style: TextStyle(
                 fontSize: responsive.getFontSize(14),
-                color: (theme.currencyTextColor ?? Colors.white70).withOpacity(0.7),
+                color: (theme.currencyTextColor ?? Colors.white70).withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
@@ -84,8 +81,8 @@ class NoDataFoundWidget extends StatelessWidget {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: theme.rateCardBackground?.withOpacity(0.3) ?? 
-                      Colors.white.withOpacity(0.2),
+                  backgroundColor: theme.rateCardBackground?.withValues(alpha: 0.3) ??
+                      Colors.white.withValues(alpha: 0.2),
                   foregroundColor: theme.currencyTextColor ?? Colors.white,
                   padding: EdgeInsets.symmetric(
                     horizontal: responsive.getPadding(24),
@@ -94,7 +91,7 @@ class NoDataFoundWidget extends StatelessWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(responsive.getBorderRadius(8)),
                     side: BorderSide(
-                      color: (theme.currencyTextColor ?? Colors.white70).withOpacity(0.3),
+                      color: (theme.currencyTextColor ?? Colors.white70).withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -108,4 +105,3 @@ class NoDataFoundWidget extends StatelessWidget {
     );
   }
 }
-

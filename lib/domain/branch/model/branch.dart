@@ -89,21 +89,21 @@ class Branch {
 
   factory Branch.fromJson(Map<String, dynamic> json) {
     // Helper to parse numbers that may be strings or null
-    double? _parseDouble(dynamic value) {
+    double? parseDouble(dynamic value) {
       if (value == null) return null;
       if (value is num) return value.toDouble();
       return double.tryParse(value.toString());
     }
 
     // Helper to parse bool from string/int/bool/json
-    bool _parseBool(dynamic value) {
+    bool parseBool(dynamic value) {
       if (value is bool) return value;
       if (value is int) return value != 0;
       if (value is String) return value == '1' || value.toLowerCase() == 'true';
       return false;
     }
 
-    int? _parseInt(dynamic value) {
+    int? parseInt(dynamic value) {
       if (value == null) return null;
       if (value is int) return value;
       return int.tryParse(value.toString());
@@ -116,7 +116,7 @@ class Branch {
       latitude: json['Latitude'] ?? json['latitude'],
       longitude: json['Longitude'] ?? json['longitude'],
       address: json['Address'] ?? json['address'],
-      active: _parseBool(json['Active'] ?? json['active']),
+      active: parseBool(json['Active'] ?? json['active']),
       lastModifiedDate: json['LastModifiedDate'] ?? json['lastModifiedDate'],
       lastModifiedTime: json['LastModifiedTime'] ?? json['lastModifiedTime'],
       countryName: json['CountryName'] ?? json['countryName'],
@@ -124,13 +124,13 @@ class Branch {
       countryFlag: json['CountryFlag'] ?? json['countryFlag'],
       currencyName: json['CurrencyName'] ?? json['currencyName'],
       currencyCode: json['CurrencyCode'] ?? json['currencyCode'],
-      remittanceRate: _parseDouble(json['RemittanceRate'] ?? json['remittanceRate']),
-      remittanceCharge: _parseDouble(json['RemittanceCharge'] ?? json['remittanceCharge']),
-      forexBuyRate: _parseDouble(json['ForexBuyRate'] ?? json['forexBuyRate']),
-      forexSellRate: _parseDouble(json['ForexSellRate'] ?? json['forexSellRate']),
-      forexBuyCharge: _parseDouble(json['ForexBuyCharge'] ?? json['forexBuyCharge']),
-      forexSellCharge: _parseDouble(json['ForexSellCharge'] ?? json['forexSellCharge']),
-      priorityCurrency: _parseInt(json['PriorityCurrency'] ?? json['priorityCurrency']),
+      remittanceRate: parseDouble(json['RemittanceRate'] ?? json['remittanceRate']),
+      remittanceCharge: parseDouble(json['RemittanceCharge'] ?? json['remittanceCharge']),
+      forexBuyRate: parseDouble(json['ForexBuyRate'] ?? json['forexBuyRate']),
+      forexSellRate: parseDouble(json['ForexSellRate'] ?? json['forexSellRate']),
+      forexBuyCharge: parseDouble(json['ForexBuyCharge'] ?? json['forexBuyCharge']),
+      forexSellCharge: parseDouble(json['ForexSellCharge'] ?? json['forexSellCharge']),
+      priorityCurrency: parseInt(json['PriorityCurrency'] ?? json['priorityCurrency']),
       tickerBannerDescription: json['TickerBannerDescription'] ?? json['tickerBannerDescription'],
       offerDescription: json['OfferDescription'] ?? json['offerDescription'],
       adImageUrl: json['AdImageUrl'] ?? json['adImageUrl'],
@@ -201,12 +201,16 @@ class Branch {
   }
 
   @override
-  String toString() => 'Branch{id: $id, branchName: $branchName, branchCode: $branchCode, active: $active}';
+  String toString() =>
+      'Branch{id: $id, branchName: $branchName, branchCode: $branchCode, active: $active}';
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is Branch && runtimeType == other.runtimeType && id == other.id && branchCode == other.branchCode;
+      other is Branch &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          branchCode == other.branchCode;
 
   @override
   int get hashCode => id.hashCode ^ branchCode.hashCode;

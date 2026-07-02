@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 class ResponsiveHelper {
   final BuildContext context;
   final MediaQueryData mediaQuery;
-  
+
   /// Size multiplier to increase all sizes by 40%
   static const double sizeMultiplier = 1.4;
 
@@ -35,10 +35,10 @@ class ResponsiveHelper {
     // Landscape: use 1920 as reference
     final referenceWidth = isPortrait ? 1080.0 : 1920.0;
     final scaleFactor = width / referenceWidth;
-    
+
     // Clamp between 0.5 and 2.0 to prevent extreme scaling
     final clampedScale = scaleFactor.clamp(0.5, 2.0);
-    
+
     return baseSize * clampedScale * sizeMultiplier;
   }
 
@@ -87,4 +87,3 @@ class ResponsiveHelper {
 extension ResponsiveExtension on BuildContext {
   ResponsiveHelper get responsive => ResponsiveHelper(this);
 }
-

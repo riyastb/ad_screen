@@ -11,12 +11,11 @@ import '../../../core/logger/app_logger.dart';
 class BranchRepositoryImpl implements BranchRepository {
   late ClientChannel _channel;
   late ExchangeRateServiceClient _client;
-  
-  BranchRepositoryImpl({String? host, int? port}) {
 
-      final serverHost = host ?? 'ratecontrol2.socotraex.com';
-   //final serverHost = host ?? 'ratecontrol2.uat.lariexchange.com';
-    
+  BranchRepositoryImpl({String? host, int? port}) {
+    // final serverHost = host ?? 'ratecontrol2.socotraex.com';
+    final serverHost = host ?? 'ratecontrol.uat.lariexchange.com';
+
     final serverPort = port ?? 443;
 
     _channel = ClientChannel(
@@ -36,14 +35,14 @@ class BranchRepositoryImpl implements BranchRepository {
   @override
   Future<List<Branch>> getAllBranchByLongitudeAndLatitude(LocationRequest request) async {
     try {
-      final getReq = GetReq()
-      ..latitude = '12.64766788482666'
-      ..longitude = '54.00967788696289';
-        // ..latitude = request.latitude
-        // ..longitude = request.longitude;
-        // ..latitude = '12.6496964'
-        // ..longitude = '54.0205833';
-      
+      final getReq = GetReq.create();
+      // ..latitude = '12.64766788482666'
+      // ..longitude = '54.00967788696289';
+      // ..latitude = request.latitude
+      // ..longitude = request.longitude;
+      // ..latitude = '12.6496964'
+      // ..longitude = '54.0205833';
+
       if (request.branchCode != null) {
         getReq.branchCode = request.branchCode!;
       }
@@ -57,7 +56,8 @@ class BranchRepositoryImpl implements BranchRepository {
       // print('  BranchCode: ${getReq.branchCode}');
 
       // Unary call now returns RateData (with payload list + banner fields)
-      final rateData = await _client.getBranchRateByLongitudeAndLatitude(
+      // final rateData = await _client.getBranchRateByLongitudeAndLatitude(
+      final rateData = await _client.getAllByBranch(
         getReq,
         options: CallOptions(metadata: metadata),
       );
@@ -88,10 +88,8 @@ class BranchRepositoryImpl implements BranchRepository {
       // print('  Payload Count: ${rateData.payload.length}');
 
       final List<Branch> branches = [];
-      int payloadIndex = 0;
       for (final payload in rateData.payload) {
-        payloadIndex++;
-       // print('📦 Payload #$payloadIndex:');
+        // print('📦 Payload #$payloadIndex:');
         // print('  Id: ${payload.id}');
         // print('  BranchName: ${payload.branchName}');
         // print('  BranchCode: ${payload.branchCode}');
@@ -102,7 +100,7 @@ class BranchRepositoryImpl implements BranchRepository {
         // print('  PriorityCurrency: ${payload.priorityCurrency}');
         //        print('  flah country: ${payload.countryFlag}');
         //        print(' country code ${payload.countryCode}');
-        
+
         final branch = Branch(
           id: payload.id,
           branchName: payload.branchName,
@@ -127,7 +125,7 @@ class BranchRepositoryImpl implements BranchRepository {
           priorityCurrency: int.tryParse(payload.priorityCurrency),
           tickerBannerDescription: rateData.tickerBannerDescription,
           offerDescription: rateData.offerDescription,
-         // adImageUrl: rateData.adImageUrl,
+          // adImageUrl: rateData.adImageUrl,
           bbColor: rateData.bBColor,
           branchNameTextColor: rateData.branchNameTextColor,
           transferRateTextColor: rateData.transferRateTextColor,
@@ -158,10 +156,9 @@ class BranchRepositoryImpl implements BranchRepository {
     }
   }
 
-
   /// Dispose resources
+  @override
   Future<void> dispose() async {
     await _channel.shutdown();
   }
 }
-

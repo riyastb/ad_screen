@@ -12,8 +12,8 @@ class LocationRequest {
   /// Creates a LocationRequest with default coordinates (54.374500, 24.489900)
   factory LocationRequest.defaultLocation({String? branchCode}) {
     return LocationRequest(
-      latitude: '54.374500',
-      longitude: '24.489900',
+      latitude: '24.4950',
+      longitude: '54.3630',
       branchCode: branchCode,
     );
   }

@@ -13,7 +13,8 @@ class DioLoggerInterceptor extends dio.Interceptor {
   DioLoggerInterceptor._();
 
   @override
-  void onRequest(dio.RequestOptions options, dio.RequestInterceptorHandler handler) {
+  void onRequest(
+      dio.RequestOptions options, dio.RequestInterceptorHandler handler) {
     options.extra['start_time'] = DateTime.now(); // track duration
     Logger().d(
       "----- HTTP Logger Request -----\n"
@@ -26,9 +27,11 @@ class DioLoggerInterceptor extends dio.Interceptor {
   }
 
   @override
-  void onResponse(dio.Response response, dio.ResponseInterceptorHandler handler) {
+  void onResponse(
+      dio.Response response, dio.ResponseInterceptorHandler handler) {
     final start = response.requestOptions.extra['start_time'] as DateTime?;
-    final duration = start != null ? DateTime.now().difference(start).inMilliseconds : null;
+    final duration =
+        start != null ? DateTime.now().difference(start).inMilliseconds : null;
 
     Logger().d(
       "----- HTTP Logger Response -----\n"
@@ -44,10 +47,10 @@ class DioLoggerInterceptor extends dio.Interceptor {
   void onError(dio.DioException err, dio.ErrorInterceptorHandler handler) {
     Logger().e(
       "----- HTTP Logger Error -----\n"
-          "URL: ${err.requestOptions.uri}\n"
-          "Status: ${err.response?.statusCode}\n"
-          "Message: ${err.message}\n"
-          "Response: ${err.response?.data}\n",
+      "URL: ${err.requestOptions.uri}\n"
+      "Status: ${err.response?.statusCode}\n"
+      "Message: ${err.message}\n"
+      "Response: ${err.response?.data}\n",
     );
     handler.next(err);
   }
@@ -62,8 +65,8 @@ class LoggerInterceptor extends ClientInterceptor {
   LoggerInterceptor._();
 
   @override
-  ResponseFuture<R> interceptUnary<Q, R>(
-      ClientMethod<Q, R> method, Q request, CallOptions options, ClientUnaryInvoker<Q, R> invoker) {
+  ResponseFuture<R> interceptUnary<Q, R>(ClientMethod<Q, R> method, Q request,
+      CallOptions options, ClientUnaryInvoker<Q, R> invoker) {
     Logger().d("----- gRPC Logger Request -----"
         "Method: ${method.path}\n"
         "Request: \n$request");
@@ -85,8 +88,11 @@ class LoggerInterceptor extends ClientInterceptor {
   }
 
   @override
-  ResponseStream<R> interceptStreaming<Q, R>(ClientMethod<Q, R> method, Stream<Q> requests,
-      CallOptions options, ClientStreamingInvoker<Q, R> invoker) {
+  ResponseStream<R> interceptStreaming<Q, R>(
+      ClientMethod<Q, R> method,
+      Stream<Q> requests,
+      CallOptions options,
+      ClientStreamingInvoker<Q, R> invoker) {
     final loggedRequestStream = requests.map((requestItem) {
       Logger().d("-----gRPC Logger Stream Request-----\n"
           "Method: ${method.path}\n"
@@ -96,16 +102,19 @@ class LoggerInterceptor extends ClientInterceptor {
 
     final responseStream = invoker(method, loggedRequestStream, options);
 
-    return LoggingResponseStream(responseStream, method as ClientMethod<dynamic, R>);
+    return LoggingResponseStream(
+        responseStream, method as ClientMethod<dynamic, R>);
   }
 }
 
-class LoggingResponseStream<R> extends StreamView<R> implements ResponseStream<R> {
+class LoggingResponseStream<R> extends StreamView<R>
+    implements ResponseStream<R> {
   final ResponseStream<R> _inner;
   final ClientMethod<dynamic, R> method;
   static final Logger _logger = Logger();
 
-  LoggingResponseStream(this._inner, this.method) : super(_inner.asBroadcastStream());
+  LoggingResponseStream(this._inner, this.method)
+      : super(_inner.asBroadcastStream());
 
   @override
   Future<Map<String, String>> get headers => _inner.headers;

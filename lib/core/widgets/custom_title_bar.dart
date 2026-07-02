@@ -5,7 +5,7 @@ import '../app_window_manager.dart';
 
 class CustomTitleBar extends StatefulWidget {
   final Widget child;
-  
+
   const CustomTitleBar({
     super.key,
     required this.child,
@@ -100,44 +100,45 @@ class _CustomTitleBarState extends State<CustomTitleBar> {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 height: 40,
-                color: _isHovering 
-                    ? Colors.black.withOpacity(0.1) 
+                color: _isHovering
+                    ? Colors.black.withValues(alpha: 0.1)
                     : Colors.transparent,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                  if (_isHovering) ...[
-                    _WindowButton(
-                      icon: Icons.remove,
-                      tooltip: 'Minimize',
-                      onPressed: () async {
-                        await AppWindowManager.minimizeWindow();
-                      },
-                    ),
-                    _WindowButton(
-                      icon: _isFullScreen || _isMaximized 
-                          ? Icons.fullscreen_exit 
-                          : Icons.fullscreen,
-                      tooltip: _isFullScreen || _isMaximized 
-                          ? 'Restore' 
-                          : 'Maximize',
-                      onPressed: _toggleMaximize,
-                    ),
-                    _WindowButton(
-                      icon: Icons.close,
-                      tooltip: 'Close',
-                      onPressed: () async {
-                        await AppWindowManager.closeWindow();
-                      },
-                      isCloseButton: true,
-                    ),
+                    if (_isHovering) ...[
+                      _WindowButton(
+                        icon: Icons.remove,
+                        tooltip: 'Minimize',
+                        onPressed: () async {
+                          await AppWindowManager.minimizeWindow();
+                        },
+                      ),
+                      _WindowButton(
+                        icon: _isFullScreen || _isMaximized
+                            ? Icons.fullscreen_exit
+                            : Icons.fullscreen,
+                        tooltip: _isFullScreen || _isMaximized
+                            ? 'Restore'
+                            : 'Maximize',
+                        onPressed: _toggleMaximize,
+                      ),
+                      _WindowButton(
+                        icon: Icons.close,
+                        tooltip: 'Close',
+                        onPressed: () async {
+                          await AppWindowManager.closeWindow();
+                        },
+                        isCloseButton: true,
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
-        ),
-     ) ],
+        )
+      ],
     );
   }
 }
@@ -165,14 +166,14 @@ class _WindowButtonState extends State<_WindowButton> {
   @override
   Widget build(BuildContext context) {
     Color backgroundColor = Colors.transparent;
-    Color iconColor = Colors.white.withOpacity(0.8);
+    Color iconColor = Colors.white.withValues(alpha: 0.8);
 
     if (_isHovering) {
       if (widget.isCloseButton) {
         backgroundColor = Colors.red;
         iconColor = Colors.white;
       } else {
-        backgroundColor = Colors.white.withOpacity(0.1);
+        backgroundColor = Colors.white.withValues(alpha: 0.1);
         iconColor = Colors.white;
       }
     }

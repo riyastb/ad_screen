@@ -22,12 +22,10 @@ class CurrenceyBillBoardContainerWidget extends StatefulWidget {
   });
 
   @override
-  State<CurrenceyBillBoardContainerWidget> createState() =>
-      _CurrenceyBillBoardContainerWidgetState();
+  State<CurrenceyBillBoardContainerWidget> createState() => _CurrenceyBillBoardContainerWidgetState();
 }
 
-class _CurrenceyBillBoardContainerWidgetState
-    extends State<CurrenceyBillBoardContainerWidget> {
+class _CurrenceyBillBoardContainerWidgetState extends State<CurrenceyBillBoardContainerWidget> {
   late CurrencyBillBoardController _controller;
   bool? _lastOrientation;
   bool _isInitialized = false;
@@ -53,7 +51,7 @@ class _CurrenceyBillBoardContainerWidgetState
       final responsive = context.responsive;
       final isLandscape = responsive.isLandscape;
       _lastOrientation = isLandscape;
-      final visibleCards = isLandscape ? 8 : 10;
+      final visibleCards = isLandscape ? 8 : 13;
       _controller.initialize(effectiveLength, visibleCards: visibleCards);
       _isInitialized = true;
 
@@ -73,15 +71,18 @@ class _CurrenceyBillBoardContainerWidgetState
     final responsive = context.responsive;
     final isLandscape = responsive.isLandscape;
     // Portrait mode (1080x1920): show 12 cards, Landscape: show 8 cards
-    final visibleCards = isLandscape ? 8 : 10;
+    final visibleCards = isLandscape ? 8 : 13;
 
     // Reinitialize if branch count changed or orientation changed
     if (newLen != oldLen || _lastOrientation != isLandscape) {
       _lastOrientation = isLandscape;
-      // Preserve state if only orientation changed (not data count)
-      final preserveState = newLen == oldLen;
-      _controller.initialize(newLen, visibleCards: visibleCards, preserveState: preserveState);
-      // Animation will be restarted by initialize() if it was running
+      _controller.initialize(newLen, visibleCards: visibleCards);
+      // Optionally restart the animation to reflect new items
+      Future.microtask(() {
+        if (mounted) {
+          _controller.startAnimation();
+        }
+      });
     }
   }
 
@@ -112,14 +113,9 @@ class _CurrenceyBillBoardContainerWidgetState
     final responsive = context.responsive;
     final currentBranches = _getCurrentVisibleBranches();
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(responsive.getBorderRadius(13)),
-      ),
+    return SizedBox(
       width: responsive.isLandscape ? responsive.width : responsive.width,
-      height: responsive.isLandscape
-          ? responsive.getHeight(0.7)
-          : responsive.getHeight(0.53),
+      height: double.infinity,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -150,33 +146,35 @@ class _CurrenceyBillBoardContainerWidgetState
                         }
                         final branch = currentBranches[index];
                         // Use branch.countryCode if valid (not empty and not "UN"), otherwise map from currency code
-                        final rawCountryCode =
-                            branch.countryCode?.toUpperCase().trim();
+                        final rawCountryCode = branch.countryCode?.toUpperCase().trim();
                         final countryCode = (rawCountryCode != null &&
                                 rawCountryCode.isNotEmpty &&
                                 rawCountryCode != 'UN')
                             ? rawCountryCode
-                            : getCountryCodeFromCurrency(
-                                branch.currencyCode ?? '');
+                            : getCountryCodeFromCurrency(branch.currencyCode ?? '');
                         final tileWidget = FlipCardAnimationWidget(
                           key: _controller.flipCardKeys[index],
                           front: CurrencyBillboardTileWidget(
                             countryCode: countryCode,
+                            countryName: branch.countryName,
+                            currencyName: branch.currencyName,
                             currencyCode: branch.currencyCode,
                             buyRate: branch.forexBuyRate,
                             sellRate: branch.forexSellRate,
                             remittanceRate: branch.remittanceRate,
-                            baseCurrencyCode: 'YER',
+                            baseCurrencyCode: 'AED',
                             theme: widget.theme,
                             height: widget.tileHeight,
                           ),
                           back: CurrencyBillboardTileWidget(
                             countryCode: countryCode,
+                            countryName: branch.countryName,
+                            currencyName: branch.currencyName,
                             currencyCode: branch.currencyCode,
                             buyRate: branch.forexBuyRate,
                             sellRate: branch.forexSellRate,
                             remittanceRate: branch.remittanceRate,
-                            baseCurrencyCode: 'YER',
+                            baseCurrencyCode: 'AED',
                             theme: widget.theme,
                             height: widget.tileHeight,
                           ),
@@ -310,8 +308,7 @@ class _CurrenceyBillBoardContainerWidgetState
     "TTD": "TT",
     "BBD": "BB",
     "BZD": "BZ",
-    "XCD":
-        "AG", // East Caribbean dollar (Antigua and Barbuda as representative)
+    "XCD": "AG", // East Caribbean dollar (Antigua and Barbuda as representative)
     "STD": "ST", // São Tomé and Príncipe (São Tomé and Príncipe dobra)
 
     // Other

@@ -3,8 +3,7 @@ import 'dart:async';
 
 class ScrollFooterWidgetController {
   final ScrollController scrollController = ScrollController();
-  final String message =
-      '💱 Special offer: No commission on USD/EUR exchanges this week! '
+  final String message = '💱 Special offer: No commission on USD/EUR exchanges this week! '
       '• Visit our branch for the best rates • '
       'Follow us on social media for daily updates • ';
 
@@ -73,37 +72,37 @@ class ScrollFooterWidgetController {
     final durationMs = ((maxScroll / scrollSpeedPixelsPerSecond) * 1000).round();
     scrollController
         .animateTo(
-          maxScroll,
-          duration: Duration(milliseconds: durationMs),
-          curve: Curves.linear,
-        )
+      maxScroll,
+      duration: Duration(milliseconds: durationMs),
+      curve: Curves.linear,
+    )
         .then((_) {
-          if (_isDisposed) {
-            _isScrolling = false;
-            return;
-          }
+      if (_isDisposed) {
+        _isScrolling = false;
+        return;
+      }
 
-          scrollController.jumpTo(0);
-          _isScrolling = false;
-          
-          // Small delay before restarting
-          Future.delayed(const Duration(milliseconds: 500), () {
-            if (!_isDisposed) {
-              _startScrolling();
-            }
-          });
-        })
-        .catchError((error) {
-          _isScrolling = false;
-          // Retry on error
+      scrollController.jumpTo(0);
+      _isScrolling = false;
+      _onScrollComplete();
+
+      // Small delay before restarting
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (!_isDisposed) {
+          _startScrolling();
+        }
+      });
+    }).catchError((error) {
+      _isScrolling = false;
+      // Retry on error
+      if (!_isDisposed) {
+        Future.delayed(const Duration(milliseconds: 500), () {
           if (!_isDisposed) {
-            Future.delayed(const Duration(milliseconds: 500), () {
-              if (!_isDisposed) {
-                _waitForScrollController();
-              }
-            });
+            _waitForScrollController();
           }
         });
+      }
+    });
   }
 
   void dispose() {

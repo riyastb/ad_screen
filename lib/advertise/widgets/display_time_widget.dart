@@ -1,8 +1,9 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'package:advertisment_screen/core/responsive/responsive_helper.dart';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 class DateTimeDisplay extends StatefulWidget {
   final String branchName;
@@ -18,7 +19,7 @@ class DateTimeDisplay extends StatefulWidget {
 
   const DateTimeDisplay({
     super.key,
-    this.branchName = 'Main Branch',
+    this.branchName = 'LARI EXCHANGE',
     this.headerBackgroundColor,
     this.headerBackgroundGradient,
     this.branchNameTextColor,
@@ -34,239 +35,307 @@ class DateTimeDisplay extends StatefulWidget {
   State<DateTimeDisplay> createState() => _DateTimeDisplayState();
 }
 
-class _DateTimeDisplayState extends State<DateTimeDisplay> with SingleTickerProviderStateMixin {
+class _DateTimeDisplayState extends State<DateTimeDisplay> {
   late Timer _timer;
   late DateTime _now;
-  late AnimationController _colonController;
-  late Animation<double> _colonAnimation;
 
   @override
   void initState() {
     super.initState();
     _now = DateTime.now();
-
-    // Timer to update date & time every second
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      setState(() {
-        _now = DateTime.now();
-      });
+      if (mounted) {
+        setState(() {
+          _now = DateTime.now();
+        });
+      }
     });
-
-    // Animation for blinking colon in digital clock
-    _colonController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    )..repeat(reverse: true);
-
-    _colonAnimation = Tween<double>(begin: 0, end: 1).animate(_colonController);
   }
 
   @override
   void dispose() {
     _timer.cancel();
-    _colonController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final responsive = context.responsive;
-    final formattedDate = DateFormat('EEEE, MMMM d, yyyy').format(_now); // Polished date
-    final hour = DateFormat('hh').format(_now);
-    final minute = DateFormat('mm').format(_now);
-    final second = DateFormat('ss').format(_now);
-    final ampm = DateFormat('a').format(_now);
-    final branchTextColor = widget.branchNameTextColor ?? Colors.white;
-    final branchLabelColor = branchTextColor.withOpacity(0.7);
-    final clockTextColor = widget.clockTextColor ?? Colors.white;
-    final calendarTextColor = widget.calendarTextColor ?? Colors.white70;
-    
-    // Use backend font sizes if available, otherwise fall back to responsive calculation
-    final branchNameFontSize = widget.branchNameFontSize != null
-        ? widget.branchNameFontSize!
-        : responsive.getFontSize(21);
-    final dateFontSize = widget.dateFontSize != null
-        ? widget.dateFontSize!
-        : responsive.getFontSize(14);
-    final timeFontSize = widget.timeFontSize != null
-        ? widget.timeFontSize!
-        : responsive.getFontSize(32);
+    final date = DateFormat('dd MMM yyyy').format(_now).toUpperCase();
+    final time = DateFormat('hh:mm a').format(_now);
+    const navy = Color(0xFF001D3D);
+    const deepNavy = Color(0xFF001128);
+    const orange = Color(0xFFFF7900);
 
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: responsive.getPadding(8.0)),
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: responsive.getPadding(20),
-          vertical: responsive.getPadding(12),
-        ),
-        decoration: BoxDecoration(
-          gradient: widget.headerBackgroundGradient != null
-              ? LinearGradient(
-                  colors: widget.headerBackgroundGradient!,
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                )
-              : widget.headerBackgroundColor == null
-                  ? const LinearGradient(
-                      colors: [
-                        Color(0xFF0F2027),
-                        Color(0xFF203A43),
-                        Color(0xFF2C5364),
+    return SizedBox(
+      height: responsive.getHeight(responsive.isLandscape ? 0.2 : 0.185),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  colors: [
+                    Colors.white,
+                    Colors.white.withValues(alpha: 0.94),
+                    navy,
+                    deepNavy,
+                  ],
+                  stops: const [0, 0.35, 0.58, 1],
+                ),
+              ),
+            ),
+          ),
+          CustomPaint(
+            painter: _LariHeaderPainter(),
+          ),
+          Positioned(
+            left: responsive.getPadding(24),
+            top: responsive.getPadding(20),
+            bottom: responsive.getPadding(24),
+            width: responsive.width * 0.46,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Image.asset(
+                  'assets/images/lari_big.png',
+                  height: responsive.getHeight(0.105),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.centerLeft,
+                ),
+                SizedBox(height: responsive.getSpacing(8)),
+                Padding(
+                  padding: EdgeInsets.only(left: responsive.getPadding(126)),
+                  child: Text.rich(
+                    TextSpan(
+                      style: GoogleFonts.poppins(
+                        color: const Color(0xFF07143A),
+                        fontSize: responsive.getFontSize(15),
+                        fontWeight: FontWeight.w500,
+                      ),
+                      children: const [
+                        TextSpan(text: 'Your '),
+                        TextSpan(
+                          text: 'Trust.',
+                          style: TextStyle(color: orange),
+                        ),
+                        TextSpan(text: ' Our '),
+                        TextSpan(
+                          text: 'Priority.',
+                          style: TextStyle(color: orange),
+                        ),
                       ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    )
-                  : null,
-          color: widget.headerBackgroundGradient == null ? widget.headerBackgroundColor : null,
-          borderRadius: BorderRadius.circular(responsive.getBorderRadius(16)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.3),
-              offset: Offset(0, responsive.getPadding(4)),
-              blurRadius: responsive.getPadding(8),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // LEFT SIDE (Branch Info)
-            Row(
-              children: [
-                widget.branchImageAsset != null && widget.branchImageAsset!.isNotEmpty
-                    ? Container(
-                        width: responsive.getIconSize(68),
-                        height: responsive.getIconSize(68),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(responsive.getBorderRadius(8)),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(responsive.getBorderRadius(8)),
-                          child: Image.asset(
-                            'assets/images/socotra_small.png',
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Icon(
-                                Icons.store,
-                                color: branchLabelColor,
-                                size: responsive.getIconSize(60),
-                              );
-                            },
-                          ),
-                        ),
-                      )
-                    : Icon(
-                        Icons.store,
-                        color: branchLabelColor,
-                        size: responsive.getIconSize(60),
-                      ),
-                SizedBox(width: responsive.getSpacing(12)),
-               Column(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text(
-      'Socotra Exchange Center',
-     style: GoogleFonts.cairo(
-        color: branchTextColor,
-        fontSize: branchNameFontSize,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-    SizedBox(height: responsive.getSpacing(6)),
-    Text(
-     'مركز سقطرى للصرافة',
-      //textDirection: TextDirection.RTL,
-      style: GoogleFonts.cairo(
-        color: branchTextColor,
-        fontSize: branchNameFontSize,
-        fontWeight: FontWeight.w700,
-      ),
-    ),
-  ],
-)
-
-              ],
-            ),
-
-            // RIGHT SIDE (Date + Digital Clock)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // Polished Date
-                Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today,
-                      color: calendarTextColor,
-                      size: responsive.getIconSize(20),
                     ),
-                    SizedBox(width: responsive.getSpacing(6)),
-                    Text(
-                      formattedDate,
-                      style: GoogleFonts.cairo(
-                        color: calendarTextColor,
-                        fontSize: dateFontSize,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: responsive.getSpacing(12)),
-
-                // Digital Clock with blinking colon
-                Row(
-                  children: [
-                    Icon(
-                      Icons.access_time,
-                      color: clockTextColor,
-                      size: responsive.getIconSize(20),
-                    ),
-                    SizedBox(width: responsive.getSpacing(6)),
-                    AnimatedBuilder(
-                      animation: _colonAnimation,
-                      builder: (context, child) {
-                        return Text.rich(
-                          TextSpan(
-                            style: GoogleFonts.cairo(
-                              color: clockTextColor,
-                              fontSize: timeFontSize,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            children: [
-                              TextSpan(text: '$hour'),
-                              TextSpan(
-                                text: ':',
-                                style: TextStyle(
-                                  color: clockTextColor.withOpacity(_colonAnimation.value),
-                                ),
-                              ),
-                              TextSpan(text: '$minute'),
-                              TextSpan(
-                                text: ':',
-                                style: TextStyle(
-                                  color: clockTextColor.withOpacity(_colonAnimation.value),
-                                ),
-                              ),
-                              TextSpan(text: '$second '),
-                              TextSpan(
-                                text: ampm,
-                                style: TextStyle(
-                                  fontSize: timeFontSize * 0.5,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                  ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          Positioned(
+            right: responsive.getPadding(24),
+            top: responsive.getPadding(20),
+            bottom: responsive.getPadding(18),
+            width: responsive.width * 0.43,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _DottedMapPainter(),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      _DateTimeChip(
+                        icon: Icons.calendar_month,
+                        label: 'DATE',
+                        value: date,
+                        valueFontSize: widget.dateFontSize,
+                      ),
+                      SizedBox(width: responsive.getSpacing(12)),
+                      _DateTimeChip(
+                        icon: Icons.access_time,
+                        label: 'TIME',
+                        value: time,
+                        valueFontSize: widget.timeFontSize,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _DateTimeChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final double? valueFontSize;
+
+  const _DateTimeChip({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.valueFontSize,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = context.responsive;
+    return Container(
+      width: responsive.width * 0.18,
+      padding: EdgeInsets.symmetric(
+        horizontal: responsive.getPadding(12),
+        vertical: responsive.getPadding(7),
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF001128).withValues(alpha: 0.84),
+        border: Border.all(color: const Color(0xFFFF7900), width: 1),
+        borderRadius: BorderRadius.circular(responsive.getBorderRadius(8)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: Colors.white, size: responsive.getIconSize(13)),
+              SizedBox(width: responsive.getSpacing(4)),
+              Text(
+                label,
+                style: GoogleFonts.poppins(
+                  color: Colors.white,
+                  fontSize: responsive.getFontSize(9),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: responsive.getSpacing(2)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: GoogleFonts.robotoMono(
+                color: const Color(0xFFFF7900),
+                fontSize: valueFontSize ?? responsive.getFontSize(22),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LariHeaderPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final orange = Paint()
+      ..color = const Color(0xFFFF7900)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    final white = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    final curve = Path()
+      ..moveTo(0, size.height * 0.78)
+      ..quadraticBezierTo(
+        size.width * 0.32,
+        size.height * 0.9,
+        size.width * 0.62,
+        size.height * 0.42,
+      );
+    canvas.drawPath(curve, orange);
+
+    final whiteSweep = Path()
+      ..moveTo(0, size.height * 0.74)
+      ..quadraticBezierTo(
+        size.width * 0.31,
+        size.height * 0.88,
+        size.width * 0.58,
+        size.height * 0.52,
+      )
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(whiteSweep, white);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _DottedMapPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final dotPaint = Paint()..color = const Color(0xFFFF9700);
+    final linePaint = Paint()
+      ..color = const Color(0xFFFF7900).withValues(alpha: 0.8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+
+    final clusters = [
+      Rect.fromLTWH(size.width * 0.08, size.height * 0.12, size.width * 0.2,
+          size.height * 0.28),
+      Rect.fromLTWH(size.width * 0.34, size.height * 0.18, size.width * 0.15,
+          size.height * 0.22),
+      Rect.fromLTWH(size.width * 0.5, size.height * 0.12, size.width * 0.28,
+          size.height * 0.25),
+      Rect.fromLTWH(size.width * 0.7, size.height * 0.3, size.width * 0.18,
+          size.height * 0.22),
+      Rect.fromLTWH(size.width * 0.26, size.height * 0.42, size.width * 0.14,
+          size.height * 0.26),
+    ];
+
+    for (final cluster in clusters) {
+      for (double x = cluster.left; x < cluster.right; x += 7) {
+        for (double y = cluster.top; y < cluster.bottom; y += 7) {
+          final nx = (x - cluster.left) / cluster.width - 0.5;
+          final ny = (y - cluster.top) / cluster.height - 0.5;
+          if ((nx * nx * 1.7 + ny * ny) < 0.24) {
+            canvas.drawCircle(Offset(x, y), 1.6, dotPaint);
+          }
+        }
+      }
+    }
+
+    final arcs = [
+      Path()
+        ..moveTo(size.width * 0.2, size.height * 0.35)
+        ..quadraticBezierTo(
+          size.width * 0.5,
+          0,
+          size.width * 0.86,
+          size.height * 0.36,
+        ),
+      Path()
+        ..moveTo(size.width * 0.36, size.height * 0.52)
+        ..quadraticBezierTo(
+          size.width * 0.55,
+          size.height * 0.26,
+          size.width * 0.77,
+          size.height * 0.22,
+        ),
+    ];
+    for (final arc in arcs) {
+      canvas.drawPath(arc, linePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
